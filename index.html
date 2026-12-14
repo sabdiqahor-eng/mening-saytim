@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carikor Game Club</title>
+<meta name="description" content="Carikor Game Club — kompyuter va PlayStation o‘yin klubi.">
+<meta name="theme-color" content="#06050B">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Onest:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#06050B;      /* fon: chiroq o‘chgan xona */
+    --shell:#16161D;      /* korpus: mat qora */
+    --cyan:#2EC5FF;       /* neon ko‘k: chap stik */
+    --violet:#9B5CFF;     /* neon binafsha: o‘ng stik */
+    --strip:#E8F6FF;      /* logotip chizig‘i */
+    --mute:#8B8AA3;       /* ikkinchi darajali matn */
+    --flare:0;
+    --display:"Chakra Petch", system-ui, sans-serif;
+    --body:"Onest", system-ui, sans-serif;
+    --gutter:clamp(20px, 6vw, 96px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--night);color:var(--strip);-webkit-text-size-adjust:100%}
+  body{font-family:var(--body);font-size:17px;line-height:1.55;overflow-x:hidden;
+    background:
+      radial-gradient(60vw 60vw at 72% 108%, rgba(155,92,255,calc(.05 + var(--flare)*.16)), transparent 70%),
+      var(--night);
+    background-attachment:fixed;
+  }
+  a{color:inherit;text-decoration:none}
+  :focus-visible{outline:2px solid var(--cyan);outline-offset:4px;border-radius:2px}
+
+  #stage{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;display:block}
+
+  /* ——— Navigatsiya ——— */
+  .nav{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;
+    padding:22px var(--gutter);font-family:var(--display);font-weight:600;font-size:15px;letter-spacing:.02em}
+  .nav::before{content:"";position:absolute;inset:0 0 -56px;z-index:-1;pointer-events:none;
+    background:linear-gradient(180deg,var(--night) 0%,var(--night) 50%,rgba(6,5,11,0) 100%)}
+  .nav .mark{display:flex;align-items:center;gap:10px}
+  .nav .mark i{display:block;width:22px;height:3px;border-radius:3px;background:var(--strip);
+    box-shadow:0 0 10px var(--cyan),0 0 22px rgba(46,197,255,.5)}
+  .nav .call{color:var(--strip);padding:9px 0;border-bottom:1px solid rgba(232,246,255,.25);transition:border-color .25s}
+  .nav .call:hover{border-color:var(--cyan)}
+
+  main{position:relative}
+  section{position:relative;min-height:100vh;min-height:100svh}
+
+  /* ——— Hero ——— */
+  .hero{display:grid;place-items:center;overflow:hidden}
+  .wordmark{position:relative;z-index:0;font-family:var(--display);font-weight:700;line-height:.8;
+    font-size:clamp(84px, 21.5vw, 420px);letter-spacing:-.035em;color:#1A1924;
+    user-select:none;white-space:nowrap;margin-top:-4vh}
+  .wordmark .wi{background:linear-gradient(180deg,#2B2A39 0%,#15141D 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero-foot{position:absolute;z-index:2;left:var(--gutter);right:var(--gutter);bottom:clamp(28px,6vh,64px);
+    display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+  .hero-foot .club{color:var(--strip);font-family:var(--display);font-weight:600;font-size:clamp(22px,2.2vw,32px);line-height:1.1;letter-spacing:.01em}
+  .hero-foot .lede{color:var(--mute);max-width:22ch;text-align:right}
+
+  /* ——— Sahnalar ——— */
+  .scene{display:flex;align-items:center;padding:18vh var(--gutter)}
+  .scene .copy{position:relative;z-index:2;max-width:min(36rem, 44vw)}
+  .scene.right{justify-content:flex-end}
+  .scene.right .copy{text-align:right}
+  .scene h2{font-family:var(--display);font-weight:600;font-size:clamp(46px,7.4vw,124px);line-height:.92;letter-spacing:-.025em}
+  .scene p{margin-top:28px;color:var(--mute);font-size:clamp(17px,1.35vw,20px);max-width:30ch}
+  .scene.right p{margin-left:auto}
+
+  /* ——— Aloqa ——— */
+  .contact{display:flex;align-items:center;padding:18vh var(--gutter) 22vh}
+  .contact .copy{position:relative;z-index:2;width:min(40rem,48vw)}
+  .contact h2{font-family:var(--display);font-weight:600;font-size:clamp(46px,7.4vw,124px);line-height:.92;letter-spacing:-.025em}
+  .facts{margin-top:clamp(40px,7vh,72px);display:grid;gap:clamp(22px,3.4vh,34px)}
+  .fact dt{color:var(--mute);font-size:15px}
+  .fact dd{font-family:var(--display);font-weight:500;font-size:clamp(24px,2.5vw,38px);line-height:1.15;margin-top:4px}
+  .slot{color:#5B5A70}
+  .cta{margin-top:clamp(40px,6vh,60px);display:inline-flex;align-items:center;gap:14px;
+    font-family:var(--display);font-weight:600;font-size:18px;padding:17px 28px 17px 24px;border-radius:40px;
+    color:var(--night);background:var(--strip);
+    box-shadow:0 0 0 1px rgba(232,246,255,.6),0 10px 40px -10px rgba(46,197,255,.7);transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s}
+  .cta i{width:8px;height:8px;border-radius:50%;background:var(--violet);box-shadow:0 0 10px var(--violet)}
+  .cta:hover{transform:translateY(-2px);box-shadow:0 0 0 1px #fff,0 16px 50px -10px rgba(155,92,255,.8)}
+  .cta[aria-disabled="true"]{opacity:.55;pointer-events:none}
+
+  footer{position:relative;z-index:2;padding:0 var(--gutter) 36px;display:flex;justify-content:space-between;
+    color:#55546A;font-size:14px}
+
+  /* ——— So‘zma-so‘z ochilish ——— */
+  .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.1em;margin-bottom:-.1em}
+  .wi{display:inline-block;will-change:transform}
+  .js [data-words] .wi{transform:translateY(108%)}
+  .js .fade{opacity:0}
+
+  .noscene #stage{display:none}
+
+  @media (max-width: 799px){
+    body{font-size:16px}
+    .wordmark{font-size:25vw;margin-top:-22vh}
+    .hero-foot{flex-direction:column;align-items:flex-start;gap:10px}
+    .hero-foot .lede{text-align:left}
+    .scene,.contact{align-items:flex-end;padding:56vh var(--gutter) 12vh}
+    .scene .copy,.contact .copy{max-width:none;width:100%}
+    .scene.right{justify-content:flex-start}
+    .scene.right .copy{text-align:left}
+    .scene.right p{margin-left:0}
+    .contact{padding-top:46vh}
+    footer{flex-direction:column;gap:4px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .js [data-words] .wi{transform:none;opacity:0}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <a class="mark fade" href="#top" aria-label="Carikor Game Club, sahifa boshi"><i></i>Carikor</a>
+  <a class="call fade" href="#aloqa">Bog‘lanish</a>
+</header>
+
+<main id="scenes">
+  <section class="hero" id="top">
+    <h1 class="wordmark" data-words data-label="Carikor Game Club">CARIKOR</h1>
+    <div class="hero-foot">
+      <p class="club" data-words>Game Club</p>
+      <p class="lede" data-words>Kompyuter va PlayStation o‘yin klubi.</p>
+    </div>
+  </section>
+
+  <section class="scene" id="kompyuter">
+    <div class="copy">
+      <h2 data-words>Kompyuter</h2>
+      <p data-words>Do‘stlar bilan jamoada yoki yolg‘iz — o‘yiningizni tanlang.</p>
+    </div>
+  </section>
+
+  <section class="scene right" id="playstation">
+    <div class="copy">
+      <h2 data-words>PlayStation</h2>
+      <p data-words>Joystik qo‘lda, do‘stingiz yonda, katta ekran oldida.</p>
+    </div>
+  </section>
+
+  <section class="contact" id="aloqa">
+    <div class="copy">
+      <h2 data-words>Kelib o‘ynang.</h2>
+      <dl class="facts">
+        <div class="fact"><dt class="fade">Ish vaqti</dt><dd data-words data-slot="hours"></dd></div>
+        <div class="fact"><dt class="fade">Manzil</dt><dd data-words data-slot="address"></dd></div>
+        <div class="fact"><dt class="fade">Telefon</dt><dd data-words data-slot="phone"></dd></div>
+      </dl>
+      <a class="cta fade" id="callBtn" href="#aloqa"><i></i>Qo‘ng‘iroq qilish</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>Carikor Game Club</span>
+  <span>Kompyuter va PlayStation</span>
+</footer>
+
+<script>
+  /* ===== Ma’lumotlarni shu yerga yozing. Kvadrat qavsdagilar — bo‘sh joy. ===== */
+  window.CARIKOR = {
+    hours:   "[ish vaqti: 24/7 yoki soatlari]",
+    address: "[manzil]",
+    phone:   "[+998 …]"
+  };
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+} }
+</script>
+
+<script>
+/* ——— Matn: ma’lumotlarni joyiga qo‘yish va so‘zlarga bo‘lish (WebGL’siz ham ishlaydi) ——— */
+(function(){
+  const D = window.CARIKOR;
+  document.querySelectorAll("[data-slot]").forEach(el=>{
+    const v = (D[el.dataset.slot] || "").trim();
+    el.textContent = v;
+    if (!v || v.startsWith("[")) el.classList.add("slot");
+  });
+  const digits = (D.phone || "").replace(/[^\d+]/g, "");
+  const btn = document.getElementById("callBtn");
+  if (/^\+?\d{9,15}$/.test(digits)) btn.href = "tel:" + digits;
+  else btn.setAttribute("aria-disabled", "true");
+
+  document.documentElement.classList.add("js");
+  document.querySelectorAll("[data-words]").forEach(el=>{
+    const words = el.textContent.trim().split(/\s+/);
+    el.setAttribute("aria-label", el.dataset.label || el.textContent.trim());
+    el.innerHTML = words.map(w=>`<span class="w" aria-hidden="true"><span class="wi">${w}</span></span>`).join(" ");
+  });
+})();
+</script>
+
+<script type="module">
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+gsap.registerPlugin(ScrollTrigger);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ================= 3D: geympad ================= */
+const canvas = document.getElementById("stage");
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true, powerPreference:"high-performance" });
+} catch (e) {
+  document.documentElement.classList.add("noscene");
+}
+
+const COL = { cyan:new THREE.Color("#2EC5FF"), violet:new THREE.Color("#9B5CFF"), strip:new THREE.Color("#E8F6FF") };
+const lights = [];          // yonadigan qismlar: {mat, base, sprite, spriteMax, p, order}
+const power = { flare:0 };  // aloqa bo‘limidagi yorqinlik
+const state = { x:0, y:-.15, z:0, rx:.5, ry:-.32, rz:.04, s:1 };
+let root, tilt, camera, scene;
+
+if (renderer) {
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setClearColor(0x000000, 0);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(32, 1, .1, 100);
+  camera.position.set(0, 0, 11);
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+  scene.environmentIntensity = .35;
+
+  // yorug‘lik: oq kalit, ko‘k va binafsha kontur
+  const key = new THREE.DirectionalLight(0xffffff, 1.4); key.position.set(-3, 5, 6); scene.add(key);
+  const rimC = new THREE.PointLight(0x2EC5FF, 60, 30, 2); rimC.position.set(-6, 1, 2); scene.add(rimC);
+  const rimV = new THREE.PointLight(0x9B5CFF, 42, 30, 2); rimV.position.set(6, -1, 1); scene.add(rimV);
+  const back = new THREE.PointLight(0x9B5CFF, 40, 30, 2); back.position.set(0, 2, -6); scene.add(back);
+  scene.add(new THREE.AmbientLight(0x8890ff, .15));
+
+  root = new THREE.Group(); tilt = new THREE.Group(); root.add(tilt); scene.add(root);
+  buildPad(tilt);
+
+  const resize = ()=>{
+    const w = innerWidth, h = innerHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+  };
+  addEventListener("resize", resize); resize();
+}
+
+function glowTexture(){
+  const c = document.createElement("canvas"); c.width = c.height = 128;
+  const g = c.getContext("2d"), r = g.createRadialGradient(64,64,0,64,64,64);
+  r.addColorStop(0,"rgba(255,255,255,1)"); r.addColorStop(.25,"rgba(255,255,255,.45)");
+  r.addColorStop(.6,"rgba(255,255,255,.08)"); r.addColorStop(1,"rgba(255,255,255,0)");
+  g.fillStyle = r; g.fillRect(0,0,128,128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+function buildPad(parent){
+  /* korpus konturi: o‘ng yarmi, chapi ko‘zgu */
+  const s = new THREE.Shape();
+  s.moveTo(-.9,.95); s.lineTo(.9,.95);
+  s.bezierCurveTo(1.6,.95, 2.0,.86, 2.16,.32);
+  s.bezierCurveTo(2.36,-.38, 2.46,-1.26, 2.06,-1.46);
+  s.bezierCurveTo(1.7,-1.64, 1.38,-1.25, 1.12,-.86);
+  s.bezierCurveTo(.92,-.6, .6,-.62, 0,-.62);
+  s.bezierCurveTo(-.6,-.62, -.92,-.6, -1.12,-.86);
+  s.bezierCurveTo(-1.38,-1.25, -1.7,-1.64, -2.06,-1.46);
+  s.bezierCurveTo(-2.46,-1.26, -2.36,-.38, -2.16,.32);
+  s.bezierCurveTo(-2.0,.86, -1.6,.95, -.9,.95);
+
+  const DEPTH = .5, BT = .2, BS = .17;
+  const bodyGeo = new THREE.ExtrudeGeometry(s, { depth:DEPTH, bevelEnabled:true, bevelThickness:BT, bevelSize:BS, bevelSegments:10, curveSegments:64 });
+  bodyGeo.translate(0, 0, -DEPTH/2);
+  const FZ = DEPTH/2 + BT, BZ = -FZ;
+
+  const shell = new THREE.MeshPhysicalMaterial({ color:0x15151b, roughness:.62, metalness:.05, clearcoat:.25, clearcoatRoughness:.7, sheen:.4, sheenColor:new THREE.Color(0x3a3a55), sheenRoughness:.8 });
+  const gloss = new THREE.MeshPhysicalMaterial({ color:0x0c0c11, roughness:.18, metalness:.1, clearcoat:1, clearcoatRoughness:.08 });
+  const rubber = new THREE.MeshStandardMaterial({ color:0x1b1b22, roughness:.92 });
+  const key = new THREE.MeshPhysicalMaterial({ color:0x101015, roughness:.35, clearcoat:.6, clearcoatRoughness:.3 });
+
+  const body = new THREE.Mesh(bodyGeo, shell); parent.add(body);
+  const glowTex = glowTexture();
+
+  const neon = (geo, color, pos, {rot, order=0, glow=.0, glowScale=[.5,.5], spriteZ=.008, side=1}={})=>{
+    const mat = new THREE.MeshBasicMaterial({ color:color.clone(), toneMapped:false });
+    const m = new THREE.Mesh(geo, mat); m.position.set(...pos); if (rot) m.rotation.set(...rot);
+    parent.add(m);
+    let sprite = null;
+    if (glow){
+      // nur korpus yuzasiga yotadi (sprayt korpusni kesib o‘tmasligi uchun)
+      const sm = new THREE.MeshBasicMaterial({ map:glowTex, color:color.clone(), blending:THREE.AdditiveBlending, transparent:true, depthWrite:false, opacity:0, toneMapped:false });
+      sprite = new THREE.Mesh(new THREE.PlaneGeometry(glowScale[0], glowScale[1]), sm);
+      sprite.position.set(pos[0], pos[1], (side > 0 ? FZ + spriteZ : BZ - spriteZ));
+      if (side < 0) sprite.rotation.y = Math.PI;
+      parent.add(sprite);
+    }
+    const L = { mat, base:color.clone(), sprite, spriteMax:glow, p:0, order, mesh:m };
+    lights.push(L); return L;
+  };
+
+  /* yon chok: gradiyentli neon chiziq korpus atrofida */
+  {
+    const pts = s.getSpacedPoints(260), out = [];
+    for (let i=0;i<pts.length-1;i++){
+      const a = pts[i], b = pts[(i+1)%(pts.length-1)];
+      const tx = b.x-a.x, ty = b.y-a.y, l = Math.hypot(tx,ty) || 1;
+      out.push(new THREE.Vector3(a.x + (-ty/l)*(BS+.006), a.y + (tx/l)*(BS+.006), 0));
+    }
+    const curve = new THREE.CatmullRomCurve3(out, true);
+    const geo = new THREE.TubeGeometry(curve, 520, .014, 6, true);
+    const cols = [], p = geo.attributes.position, c = new THREE.Color();
+    for (let i=0;i<p.count;i++){ c.copy(COL.cyan).lerp(COL.violet, THREE.MathUtils.smoothstep(p.getX(i), -2, 2)); cols.push(c.r,c.g,c.b); }
+    geo.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
+    const mat = new THREE.MeshBasicMaterial({ vertexColors:true, toneMapped:false, color:0xffffff });
+    const seam = new THREE.Mesh(geo, mat); parent.add(seam);
+    lights.push({ mat, base:new THREE.Color(1.4,1.4,1.4), sprite:null, p:0, order:.5, seam:true });
+  }
+
+  /* sensorli panel */
+  const padMat = new THREE.MeshPhysicalMaterial({ color:0x1a1a22, roughness:.42, clearcoat:.5, clearcoatRoughness:.35 });
+  const rr = new THREE.Shape(), W = 1.2, H = .66, R = .17;
+  rr.moveTo(-W/2+R, -H/2); rr.lineTo(W/2-R, -H/2); rr.quadraticCurveTo(W/2, -H/2, W/2, -H/2+R);
+  rr.lineTo(W/2, H/2-R); rr.quadraticCurveTo(W/2, H/2, W/2-R, H/2); rr.lineTo(-W/2+R, H/2);
+  rr.quadraticCurveTo(-W/2, H/2, -W/2, H/2-R); rr.lineTo(-W/2, -H/2+R); rr.quadraticCurveTo(-W/2, -H/2, -W/2+R, -H/2);
+  const pad = new THREE.Mesh(new THREE.ExtrudeGeometry(rr, { depth:.01, bevelEnabled:true, bevelThickness:.015, bevelSize:.02, bevelSegments:4, curveSegments:24 }), padMat);
+  pad.position.set(0, .4, FZ - .004); parent.add(pad);
+
+  /* markaziy logotip chizig‘i */
+  const stripGeo = new THREE.CapsuleGeometry(.028, .92, 6, 16);
+  const strip = neon(stripGeo, COL.strip, [0, -.14, FZ + .02], { rot:[0,0,Math.PI/2], order:0, glow:.75, glowScale:[1.7,.5], spriteZ:.004 });
+  strip.isStrip = true;
+
+  /* chap: D-pad */
+  const dx = -1.42, dy = .22;
+  const armH = new RoundedBoxGeometry(.56, .18, .09, 3, .035), armV = new RoundedBoxGeometry(.18, .56, .09, 3, .035);
+  [armH, armV].forEach(g=>{ const m = new THREE.Mesh(g, key); m.position.set(dx, dy, FZ + .03); parent.add(m); });
+  const dotGeo = new THREE.SphereGeometry(.022, 12, 8);
+  [[-.19,0],[.19,0],[0,.19],[0,-.19]].forEach(([ox,oy],i)=>
+    neon(dotGeo, COL.cyan, [dx+ox, dy+oy, FZ + .078], { order:.15 + i*.03, glow:.3, glowScale:[.2,.2], spriteZ:.072 }));
+  neon(new THREE.TorusGeometry(.38, .009, 8, 64), COL.cyan, [dx, dy, FZ + .004], { order:.12 });
+
+  /* o‘ng: to‘rtta tugma */
+  const bx = 1.42, by = .22, btnGeo = new THREE.CylinderGeometry(.12, .12, .08, 32), ringGeo = new THREE.TorusGeometry(.072, .012, 8, 40);
+  [[0,.27, COL.violet],[.27,0, COL.cyan],[0,-.27, COL.cyan],[-.27,0, COL.violet]].forEach(([ox,oy,col],i)=>{
+    const b = new THREE.Mesh(btnGeo, key); b.rotation.x = Math.PI/2; b.position.set(bx+ox, by+oy, FZ + .035); parent.add(b);
+    neon(ringGeo, col, [bx+ox, by+oy, FZ + .078], { order:.55 + [.06,.12,0,.03][i], glow:.35, glowScale:[.4,.4], spriteZ:.08 });
+  });
+
+  /* analog stiklar */
+  [[-.8, COL.cyan, .3],[.8, COL.violet, .7]].forEach(([x, col, ord])=>{
+    const y = -.36;
+    neon(new THREE.TorusGeometry(.29, .02, 10, 72), col, [x, y, FZ + .006], { order:ord, glow:.5, glowScale:[1.15,1.15], spriteZ:.014 });
+    const well = new THREE.Mesh(new THREE.CylinderGeometry(.27, .27, .02, 48), gloss);
+    well.rotation.x = Math.PI/2; well.position.set(x, y, FZ + .002); parent.add(well);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(.09, .11, .16, 24), key);
+    shaft.rotation.x = Math.PI/2; shaft.position.set(x, y, FZ + .08); parent.add(shaft);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(.215, .2, .085, 48), rubber);
+    cap.rotation.x = Math.PI/2; cap.position.set(x, y, FZ + .19); parent.add(cap);
+    const lip = new THREE.Mesh(new THREE.TorusGeometry(.2, .018, 10, 48), rubber);
+    lip.position.set(x, y, FZ + .232); parent.add(lip);
+  });
+
+  /* yuqori qirra: bamperlar va triggerlar */
+  [-1, 1].forEach(side=>{
+    const bump = new THREE.Mesh(new RoundedBoxGeometry(.78, .12, .3, 3, .05), key);
+    bump.position.set(side*1.42, 1.0, .16); bump.rotation.z = -side*.16; parent.add(bump);
+    const trig = new THREE.Mesh(new RoundedBoxGeometry(.66, .26, .4, 4, .1), key);
+    trig.position.set(side*1.44, 1.0, -.24); trig.rotation.z = -side*.16; parent.add(trig);
+    const tl = neon(new THREE.CapsuleGeometry(.012, .42, 4, 8), side < 0 ? COL.cyan : COL.violet,
+      [side*1.44, 1.135 - .07, -.24], { rot:[0,0,Math.PI/2 - side*.16], order:.8 });
+    tl.mesh.position.y = 1.0 + .135; tl.mesh.position.x = side*1.44 - side*.02;
+  });
+
+  /* orqa tomon: yorug‘lik paneli va o‘yilgan nom */
+  neon(new THREE.CapsuleGeometry(.03, 1.5, 6, 16), COL.violet, [0, .5, BZ - .012], { rot:[0,0,Math.PI/2], order:.9, glow:.6, glowScale:[2.4,.55], side:-1 });
+  const tc = document.createElement("canvas"); tc.width = 1024; tc.height = 256;
+  const tex = new THREE.CanvasTexture(tc); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const drawEngrave = ()=>{
+    const g = tc.getContext("2d"); g.clearRect(0,0,1024,256);
+    g.fillStyle = "rgba(232,246,255,.20)"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.font = '700 150px "Chakra Petch", sans-serif'; g.fillText("CARIKOR", 512, 108);
+    g.fillStyle = "rgba(232,246,255,.14)"; g.font = '600 44px "Chakra Petch", sans-serif'; g.fillText("Game Club", 512, 212);
+    tex.needsUpdate = true;
+  };
+  drawEngrave(); document.fonts && document.fonts.ready.then(drawEngrave);
+  const eng = new THREE.Mesh(new THREE.PlaneGeometry(1.9, .475), new THREE.MeshBasicMaterial({ map:tex, transparent:true, depthWrite:false }));
+  eng.rotation.y = Math.PI; eng.position.set(0, -.12, BZ - .004); parent.add(eng);
+
+}
+
+/* yonish darajasini materiallarga yozish */
+const tmp = new THREE.Color();
+function applyPower(){
+  const boost = 1 + power.flare * .55;
+  for (const L of lights){
+    const k = (.06 + .94*L.p) * (L.isStrip ? 1 + power.flare*.4 : boost);
+    L.mat.color.copy(L.base).multiplyScalar(k);
+    if (L.sprite) L.sprite.material.opacity = L.spriteMax * L.p * (1 + power.flare*.6);
+  }
+}
+
+/* ================= Hero: yonish lahzasi ================= */
+const heroWord = document.querySelectorAll(".wordmark .wi");
+const heroH1 = document.querySelectorAll(".hero-foot .club .wi");
+const heroP = document.querySelectorAll(".hero-foot .lede .wi");
+const sorted = [...lights].sort((a,b)=>a.order-b.order);
+
+if (reduce){
+  lights.forEach(L=>L.p=1);
+  gsap.set(".wi", { y:0, opacity:1 });
+  gsap.set(".fade", { opacity:1 });
+} else {
+  const boot = gsap.timeline({ delay:.25 });
+  // Lead: logotip chizig‘i markazdan yonadi, bir vaqtda katta nom ko‘tariladi
+  const strip = lights.find(L=>L.isStrip);
+  if (strip){
+    strip.mesh.scale.set(1, .02, 1);
+    boot.to(strip.mesh.scale, { y:1, duration:.9, ease:"expo.out" }, 0)
+        .to(strip, { p:1, duration:.5, ease:"power2.out" }, 0);
+  }
+  boot.to(heroWord, { y:0, duration:1.25, ease:"expo.out" }, .05);
+  // Support: tugma va stiklar chapdan o‘ngga to‘lqin bo‘lib yonadi (oraliqlar qisqarib boradi)
+  const rest = sorted.filter(L=>!L.isStrip);
+  boot.to(rest, { p:1, duration:.45, ease:"power2.out", stagger:{ amount:.7, ease:"power2.out" } }, .35);
+  // Support: kichik yozuvlar so‘zma-so‘z
+  boot.to(heroH1, { y:0, duration:.8, ease:"expo.out", stagger:{ amount:.18, ease:"power2.out" } }, .6)
+      .to(heroP,  { y:0, duration:.7, ease:"expo.out", stagger:{ amount:.3, ease:"power2.out" } }, .72)
+      .to(".nav .fade", { opacity:1, duration:.6, ease:"power1.out" }, .7);
+}
+
+/* ================= Bo‘limlar: so‘zma-so‘z ochilish ================= */
+if (!reduce){
+  document.querySelectorAll(".scene, .contact").forEach(sec=>{
+    const h = sec.querySelectorAll("h2 .wi");
+    const rest = sec.querySelectorAll("p .wi, dd .wi");
+    const fades = sec.querySelectorAll(".fade");
+    const tl = gsap.timeline({ scrollTrigger:{ trigger:sec, start:"top 62%", once:true } });
+    tl.to(h, { y:0, duration:1.05, ease:"expo.out", stagger:{ amount:.22, ease:"power2.out" } }, 0)
+      .to(rest, { y:0, duration:.75, ease:"expo.out", stagger:{ amount: Math.min(.6, rest.length*.05), ease:"power2.out" } }, .22);
+    if (fades.length) tl.to(fades, { opacity:1, duration:.6, ease:"power1.out", stagger:.06 }, .3);
+  });
+} else {
+  gsap.set(".wi", { opacity:1 });
+}
+
+/* ================= Skroll: obyekt sahifa bo‘ylab yuradi ================= */
+if (renderer){
+  const mm = gsap.matchMedia();
+  mm.add({ desk:"(min-width: 800px)", mob:"(max-width: 799px)" }, ctx=>{
+    const { desk } = ctx.conditions;
+    const TAU = Math.PI*2;
+    // hero → kompyuter (o‘ngda, yoni) → PlayStation (chapda, orqasi) → aloqa (o‘ngda, yana old tomoni)
+    const K = desk ? [
+      { x:0,    y:-.15, rx:.5,  ry:-.32,          rz:.04,  s:1 },
+      { x:2.35, y:-.05, rx:.25, ry:-1.05,         rz:.22,  s:.86 },
+      { x:-2.3, y:.05,  rx:-.35,ry:Math.PI+.55,   rz:-.12, s:.86 },
+      { x:2.3,  y:-.1,  rx:.18, ry:TAU-.38,       rz:-.05, s:.88 },
+    ] : [
+      { x:0,    y:-.1,  rx:.5,  ry:-.32,          rz:.04,  s:.56 },
+      { x:.05,  y:1.05, rx:.25, ry:-1.05,         rz:.22,  s:.6 },
+      { x:-.05, y:1.05, rx:-.35,ry:Math.PI+.55,   rz:-.12, s:.6 },
+      { x:0,    y:1.55, rx:.18, ry:TAU-.3,        rz:-.05, s:.5 },
+    ];
+    Object.assign(state, K[0]);
+    const tl = gsap.timeline({ defaults:{ ease:"power2.inOut", duration:1 },
+      scrollTrigger:{ trigger:"#scenes", start:"top top", endTrigger:"#aloqa", end:"top top", scrub: reduce ? true : 1.1 } });
+    tl.to(state, K[1]).to(state, K[2]).to(state, K[3]);
+    return ()=>{};
+  });
+  // aloqa: geympad oldga qaytadi va to‘liq yonadi
+  gsap.to(power, { flare:1, ease:"none", scrollTrigger:{ trigger:"#aloqa", start:"top 70%", end:"top 15%", scrub:true },
+    onUpdate:()=>document.body.style.setProperty("--flare", power.flare.toFixed(3)) });
+}
+
+/* ================= Render sikli ================= */
+if (renderer){
+  const ptr = { x:0, y:0 }, cur = { x:0, y:0 };
+  addEventListener("pointermove", e=>{ ptr.x = e.clientX/innerWidth - .5; ptr.y = e.clientY/innerHeight - .5; }, { passive:true });
+  const timer = new THREE.Timer(); timer.connect(document);
+  // aloqa bo‘limi tepaga yetgach, geympad shu bo‘lim bilan birga yuqoriga suriladi (matn ustiga tushmasin)
+  const contact = document.getElementById("aloqa");
+  const worldPerPx = ()=> 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov/2)) / innerHeight;
+  renderer.setAnimationLoop(()=>{
+    timer.update();
+    const t = timer.getElapsed(), dt = Math.min(timer.getDelta(), .05);
+    const k = 1 - Math.pow(.002, dt);
+    cur.x += (ptr.x - cur.x) * k; cur.y += (ptr.y - cur.y) * k;
+    const ride = Math.max(0, scrollY - contact.offsetTop) * worldPerPx();
+    root.position.set(state.x, state.y + ride, state.z);
+    root.rotation.set(state.rx, state.ry, state.rz);
+    root.scale.setScalar(state.s);
+    const f = reduce ? 0 : 1;
+    tilt.rotation.set(cur.y*.22*f + Math.sin(t*.7)*.025*f, cur.x*.3*f, Math.sin(t*.5)*.02*f);
+    tilt.position.y = Math.sin(t*.9)*.05*f;
+    applyPower();
+    renderer.render(scene, camera);
+  });
+  document.fonts && document.fonts.ready.then(()=>ScrollTrigger.refresh());
+}
+if (!renderer){ gsap.set(".fade", { opacity:1 }); }
+</script>
+</body>
+</html>
